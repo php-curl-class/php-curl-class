@@ -1,5 +1,10 @@
 [
   {
-    "outdated_count": "0",
+    "outdated_count": "1",
+  },
+  {
+    "name": "cryptography",
+    "version": "50.0.2",
+    "latest_version": "51.0.0",
   },
 ]
