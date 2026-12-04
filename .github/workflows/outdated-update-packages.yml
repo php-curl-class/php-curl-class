@@ -1,6 +1,12 @@
 name: Update outdated packages
 
 on:
+    # Start as soon as an outdated-dependencies list merges, rather than waiting for the schedule.
+    push:
+        branches:
+            - master
+        paths:
+            - scripts/make_release_requirements.json
     schedule:
         # Stagger from the other scheduled workflows that write to master so each PR merges before the next one opens.
         - cron: '0 20 * * 1-4'
