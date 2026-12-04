@@ -1327,6 +1327,20 @@ class Curl extends BaseCurl
     }
 
     /**
+     * Escape a server-supplied value for diagnostic output: raw on the command
+     * line, HTML-escaped when the output can reach a browser.
+     *
+     * @psalm-taint-escape html
+     * @psalm-taint-escape has_quotes
+     *
+     * @param string $value
+     */
+    private static function escapeDiagnosticValue(string $value): string
+    {
+        return PHP_SAPI === 'cli' ? $value : htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE);
+    }
+
+    /**
      * Diagnose
      *
      * @param bool $return
@@ -1433,7 +1447,10 @@ class Curl extends BaseCurl
             if ($this->responseHeaders !== null) {
                 $i = 1;
                 foreach ($this->responseHeaders as $key => $value) {
-                    echo '    ' . (string)$i . ' ' . $key . ': ' . $value . "\n";
+                    echo
+                        '    ' . (string)$i . ' ' .
+                        self::escapeDiagnosticValue((string)$key) . ': ' .
+                        self::escapeDiagnosticValue((string)$value) . "\n";
                     $i += 1;
                 }
             }
@@ -1482,7 +1499,9 @@ class Curl extends BaseCurl
                         $messages = [];
                         array_walk_recursive($parsed_response, function ($value, $key) use (&$messages) {
                             if (in_array($key, ['code', 'error', 'message'], true)) {
-                                $message = $key . ': ' . $value;
+                                $message =
+                                    self::escapeDiagnosticValue($key) . ': ' .
+                                    self::escapeDiagnosticValue((string)$value);
                                 $messages[] = $message;
                             }
                         });
