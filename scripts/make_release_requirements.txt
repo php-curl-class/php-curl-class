@@ -18,7 +18,7 @@ gitdb==4.0.12
     # via gitpython
 gitpython==3.2.1
     # via -r scripts/make_release_requirements.in
-idna==3.20
+idna==3.21
     # via requests
 pycparser==3.12
     # via cffi
