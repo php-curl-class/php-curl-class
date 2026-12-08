@@ -2,7 +2,7 @@ name: Unstick auto-merge pull requests
 
 on:
   schedule:
-    # Poll while the PRs from the other scheduled workflows that write to master are opening and merging.
+    # Poll while PRs from Dependabot and the other scheduled workflows that write to master are opening and merging.
     - cron: '45 18-23 * * 1-4'
   workflow_dispatch:
 
@@ -20,13 +20,16 @@ jobs:
         run: |
           set -eo pipefail
 
-          # List the PRs opened by the scheduled update workflows.
+          # List the PRs opened by the scheduled update workflows and by Dependabot.
           pull_requests="$(
-              gh pr list \
-                  --author="php-curl-class-helper" \
-                  --json="autoMergeRequest,createdAt,mergeStateStatus,number,reviewDecision,statusCheckRollup" \
-                  --repo="${GITHUB_REPOSITORY}" \
-                  --state="open"
+              for author in "php-curl-class-helper" "app/dependabot"; do
+                  gh pr list \
+                      --author="${author}" \
+                      --json="author,autoMergeRequest,createdAt,mergeStateStatus,number,reviewDecision,statusCheckRollup" \
+                      --repo="${GITHUB_REPOSITORY}" \
+                      --state="open"
+              done |
+                  jq --slurp 'add'
           )"
 
           # Count a PR with no checks yet as running. Checks take a few seconds to register after a push.
@@ -58,7 +61,7 @@ jobs:
 
           pick="$(
               echo "${pull_requests}" |
-                  jq '[
+                  jq --raw-output '[
                       .[] |
                       select(.autoMergeRequest != null) |
                       select(.reviewDecision == "APPROVED") |
@@ -77,11 +80,26 @@ jobs:
                   ] |
                   sort_by(.createdAt) |
                   first |
-                  .number // empty'
+                  select(. != null) |
+                  [.number, .author.login] |
+                  @tsv'
           )"
+          read -r pick pick_author <<<"${pick}"
           echo "Pull request to update: ${pick:-none}"
 
-          if [[ -n "${pick}" ]]; then
+          if [[ -z "${pick}" ]]; then
+              exit 0
+          fi
+
+          if [[ "${pick_author}" == "app/dependabot" ]]; then
+              # Ask Dependabot to rebase. A merge commit from update-branch would stop Dependabot managing the PR.
+              # Use the bot token: Dependabot takes commands only from users with write access.
+              GH_TOKEN="${BOT_TOKEN}" \
+              gh pr comment \
+                  --body="@dependabot rebase" \
+                  --repo="${GITHUB_REPOSITORY}" \
+                  "${pick}"
+          else
               # Use the bot token so the new merge commit starts CI. GITHUB_TOKEN pushes don't trigger workflows.
               # TODO: Confirm the bot token can update branches on the php-curl-class-helper fork.
               GH_TOKEN="${BOT_TOKEN}" \
