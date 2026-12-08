@@ -3,7 +3,7 @@ name: Release
 on:
   schedule:
     # Stagger from the other scheduled workflows that write to master so its push doesn't leave their PRs behind.
-    - cron: '0 17 * * 1-4'
+    - cron: '0 14 * * 1-4'
   workflow_dispatch:
 
 jobs:

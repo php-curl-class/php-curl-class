@@ -3,7 +3,7 @@ name: Unstick auto-merge pull requests
 on:
   schedule:
     # Poll while PRs from Dependabot and the other scheduled workflows that write to master are opening and merging.
-    - cron: '45 18-23 * * 1-4'
+    - cron: '45 14-18 * * 1-4'
   workflow_dispatch:
 
 concurrency:
