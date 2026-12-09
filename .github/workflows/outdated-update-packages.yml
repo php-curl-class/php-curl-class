@@ -12,6 +12,11 @@ on:
         - cron: '0 17 * * 1-4'
     workflow_dispatch:
 
+permissions:
+  # Dispatch outdated-update-package.yml once per outdated package.
+  actions: write
+  contents: read
+
 jobs:
   update-dependencies:
     runs-on: ubuntu-latest

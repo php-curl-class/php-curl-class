@@ -3,6 +3,11 @@ name: Lint
 on:
   pull_request:
 
+permissions:
+  contents: read
+  # Let tj-actions/changed-files list the pull request's files.
+  pull-requests: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
