@@ -28,6 +28,7 @@ jobs:
           set -eo pipefail
 
           # List the PRs opened by the scheduled update workflows and by Dependabot.
+          # Keep only each check's newest run: a rerun adds an entry beside the old one, so an earlier failure would otherwise outlive a later pass.
           pull_requests="$(
               for author in "php-curl-class-helper" "app/dependabot"; do
                   gh pr list \
@@ -36,7 +37,36 @@ jobs:
                       --repo="${GITHUB_REPOSITORY}" \
                       --state="open"
               done |
-                  jq --slurp 'add'
+                  jq --slurp '
+                      add |
+                      map(
+                          .statusCheckRollup |= (
+                              group_by(
+                                  if .__typename == "CheckRun" then
+                                      [.workflowName, .name]
+                                  else
+                                      [.context]
+                                  end
+                              ) |
+                              map(
+                                  # Rank by job id, which follows the order the triggering events fired; start order depends on queue time.
+                                  # Fall back to start time for checks from other apps, counting a run not yet started as newest.
+                                  max_by(
+                                      [
+                                          ((.detailsUrl // "") | capture("/job/(?<id>[0-9]+)$").id // "0" | tonumber),
+                                          (
+                                              if .startedAt == null or (.startedAt | startswith("0001-")) then
+                                                  "9999"
+                                              else
+                                                  .startedAt
+                                              end
+                                          )
+                                      ]
+                                  )
+                              )
+                          )
+                      )
+                  '
           )"
 
           # Count a PR with no checks yet as running. Checks take a few seconds to register after a push.
