@@ -32,7 +32,7 @@ requests==2.34.2
     # via pygithub
 smmap==5.0.3
     # via gitdb
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   pygithub
     #   requests
