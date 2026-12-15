@@ -8,6 +8,10 @@ backwards-incompatible changes that will affect existing usage.
 
 <!-- CHANGELOG_PLACEHOLDER -->
 
+## 13.1.1 - 2026-12-15
+
+- Fix Psalm taint errors in diagnose output ([#1252](https://github.com/php-curl-class/php-curl-class/pull/1252))
+
 ## 13.1.0 - 2026-11-17
 
 - Reduce CPU usage in MultiCurl request loop ([#1241](https://github.com/php-curl-class/php-curl-class/pull/1241))
