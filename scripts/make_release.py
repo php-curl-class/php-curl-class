@@ -23,6 +23,24 @@ CHANGELOG_PATH = ROOT / "CHANGELOG.md"
 LIBRARY_FILE_PATH = ROOT / "src/Curl/Curl.php"
 
 
+def get_semver_group_name(pull_labels: set[str]) -> str | None:
+    """
+    Returns the semantic version change type a pull request releases as.
+
+    :param pull_labels: Names of the labels on the pull request (e.g. "dependencies").
+    :return: The change type (e.g. "patch"), or None when no semantic version label is set.
+    """
+    if "major-incompatible-changes" in pull_labels:
+        return "major"
+    elif "minor-backwards-compatible-added-functionality" in pull_labels:
+        return "minor"
+    elif "patch-backwards-compatible-bug-fixes" in pull_labels:
+        return "patch"
+    elif "cleanup-no-release-required" in pull_labels:
+        return "cleanup"
+    return None
+
+
 def main():
     # Find most recent tag and timestamp.
     #   git for-each-ref --format="%(refname:short) | %(creatordate)" "refs/tags/*"
@@ -93,15 +111,8 @@ def main():
             continue
 
         pull_labels = {label.name for label in pull.labels}
-        if "major-incompatible-changes" in pull_labels:
-            group_name = "major"
-        elif "minor-backwards-compatible-added-functionality" in pull_labels:
-            group_name = "minor"
-        elif "patch-backwards-compatible-bug-fixes" in pull_labels:
-            group_name = "patch"
-        elif "cleanup-no-release-required" in pull_labels:
-            group_name = "cleanup"
-        else:
+        group_name = get_semver_group_name(pull_labels=pull_labels)
+        if group_name is None:
             group_name = "unspecified"
             pulls_missing_semver_label.append(pull)
         pull_request_by_type[group_name].append(pull)
