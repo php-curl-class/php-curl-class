@@ -7,6 +7,10 @@ updates:
     commit-message:
       prefix: ⬆
     versioning-strategy: "increase"
+    labels:
+      - "cleanup-no-release-required"
+      - "dependencies"
+      - "php"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -26,6 +30,10 @@ updates:
     commit-message:
       prefix: ⬆
     versioning-strategy: "increase"
+    labels:
+      - "cleanup-no-release-required"
+      - "dependencies"
+      - "javascript"
 
   - package-ecosystem: "pip"
     directory: "/"
@@ -34,6 +42,10 @@ updates:
     commit-message:
       prefix: ⬆
     versioning-strategy: "increase"
+    labels:
+      - "cleanup-no-release-required"
+      - "dependencies"
+      - "python"
     allow:
       - dependency-type: "all"
     open-pull-requests-limit: 10

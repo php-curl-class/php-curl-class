@@ -1,12 +1,15 @@
+import argparse
 import base64
 import json
 import os
 import pprint
 import subprocess
+import sys
 from copy import copy
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
+from typing import Any
 
 from git.repo import Repo
 from github import Github
@@ -283,5 +286,35 @@ def main():
     print("created tag and release")
 
 
+def check_pull_request_labels() -> None:
+    """
+    Fails when the pull request in the triggering event carries no semantic version label.
+
+    Catches the missing label before merge, where `main()` would otherwise stop the next release.
+    """
+    with open(os.environ["GITHUB_EVENT_PATH"]) as event_file:
+        event: dict[str, Any] = json.load(event_file)
+
+    pull_labels = {label["name"] for label in event["pull_request"]["labels"]}
+    group_name = get_semver_group_name(pull_labels=pull_labels)
+    if group_name is None:
+        print(
+            "::error::Add a semantic version label so the release can version this pull request."
+        )
+        sys.exit(1)
+
+    print("Releases as: {}".format(group_name))
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--check-pull-request-labels",
+        action="store_true",
+        help="Check the triggering pull request for a semantic version label instead of releasing.",
+    )
+    args = parser.parse_args()
+    if args.check_pull_request_labels:
+        check_pull_request_labels()
+    else:
+        main()
