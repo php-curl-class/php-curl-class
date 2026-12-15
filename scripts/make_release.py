@@ -1,12 +1,15 @@
+import argparse
 import base64
 import json
 import os
 import pprint
 import subprocess
+import sys
 from copy import copy
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
+from typing import Any
 
 from git.repo import Repo
 from github import Github
@@ -21,6 +24,24 @@ CURRENT_FILE = Path(__file__)
 ROOT = CURRENT_FILE.parents[1]
 CHANGELOG_PATH = ROOT / "CHANGELOG.md"
 LIBRARY_FILE_PATH = ROOT / "src/Curl/Curl.php"
+
+
+def get_semver_group_name(pull_labels: set[str]) -> str | None:
+    """
+    Returns the semantic version change type a pull request releases as.
+
+    :param pull_labels: Names of the labels on the pull request (e.g. "dependencies").
+    :return: The change type (e.g. "patch"), or None when no semantic version label is set.
+    """
+    if "major-incompatible-changes" in pull_labels:
+        return "major"
+    elif "minor-backwards-compatible-added-functionality" in pull_labels:
+        return "minor"
+    elif "patch-backwards-compatible-bug-fixes" in pull_labels:
+        return "patch"
+    elif "cleanup-no-release-required" in pull_labels:
+        return "cleanup"
+    return None
 
 
 def main():
@@ -93,15 +114,8 @@ def main():
             continue
 
         pull_labels = {label.name for label in pull.labels}
-        if "major-incompatible-changes" in pull_labels:
-            group_name = "major"
-        elif "minor-backwards-compatible-added-functionality" in pull_labels:
-            group_name = "minor"
-        elif "patch-backwards-compatible-bug-fixes" in pull_labels:
-            group_name = "patch"
-        elif "cleanup-no-release-required" in pull_labels:
-            group_name = "cleanup"
-        else:
+        group_name = get_semver_group_name(pull_labels=pull_labels)
+        if group_name is None:
             group_name = "unspecified"
             pulls_missing_semver_label.append(pull)
         pull_request_by_type[group_name].append(pull)
@@ -272,5 +286,35 @@ def main():
     print("created tag and release")
 
 
+def check_pull_request_labels() -> None:
+    """
+    Fails when the pull request in the triggering event carries no semantic version label.
+
+    Catches the missing label before merge, where `main()` would otherwise stop the next release.
+    """
+    with open(os.environ["GITHUB_EVENT_PATH"]) as event_file:
+        event: dict[str, Any] = json.load(event_file)
+
+    pull_labels = {label["name"] for label in event["pull_request"]["labels"]}
+    group_name = get_semver_group_name(pull_labels=pull_labels)
+    if group_name is None:
+        print(
+            "::error::Add a semantic version label so the release can version this pull request."
+        )
+        sys.exit(1)
+
+    print("Releases as: {}".format(group_name))
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--check-pull-request-labels",
+        action="store_true",
+        help="Check the triggering pull request for a semantic version label instead of releasing.",
+    )
+    args = parser.parse_args()
+    if args.check_pull_request_labels:
+        check_pull_request_labels()
+    else:
+        main()
