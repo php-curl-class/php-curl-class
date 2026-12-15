@@ -9,6 +9,13 @@ on:
 concurrency:
   group: pull-request-unstick
 
+# Read each pull request's check runs and commit statuses to pick one to update.
+permissions:
+  checks: read
+  contents: read
+  pull-requests: read
+  statuses: read
+
 jobs:
   unstick:
     # Prevent this workflow from running elsewhere.

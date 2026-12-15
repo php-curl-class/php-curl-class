@@ -13,6 +13,9 @@ on:
   schedule:
     - cron: '0 17 * * *'
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest

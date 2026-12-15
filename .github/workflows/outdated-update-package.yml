@@ -10,6 +10,11 @@ on:
         required: true
         type: string
 
+# Enable auto-merge with GITHUB_TOKEN on the pull request this run opens.
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   upgrade:
     runs-on: ubuntu-latest

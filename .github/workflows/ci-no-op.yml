@@ -5,6 +5,8 @@ on:
     paths:
       - "scripts/make_release_requirements.json"
 
+permissions: {}
+
 jobs:
   ci:
     runs-on: ubuntu-latest

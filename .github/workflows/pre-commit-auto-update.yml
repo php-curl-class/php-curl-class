@@ -6,6 +6,11 @@ on:
     - cron: '0 16 * * 1-4'
   workflow_dispatch:
 
+# Enable auto-merge with GITHUB_TOKEN on the pull request this run opens.
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   update-pre-commit:
     runs-on: ubuntu-latest
