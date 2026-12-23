@@ -5232,4 +5232,14 @@ class PHPCurlClassTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(3, $test->curl->retries);
         $this->assertFalse($test->curl->error);
     }
+
+    public function testAfterSendErrorMustBeBool()
+    {
+        $test = new Test();
+        $test->curl->afterSend(function ($instance) {
+            $instance->error = null;
+        });
+        $this->expectException(\TypeError::class);
+        $test->server('json_response', 'GET');
+    }
 }

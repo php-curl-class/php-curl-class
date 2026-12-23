@@ -16,7 +16,7 @@ class Curl extends BaseCurl
     public $curl = null;
     public $id = null;
 
-    public $error = false;
+    public bool $error = false;
     public $errorCode = 0;
     public $errorMessage = null;
 
@@ -570,10 +570,6 @@ class Curl extends BaseCurl
         $this->error = $this->curlError || $this->httpError;
 
         $this->call($this->afterSendCallback);
-
-        if (!in_array($this->error, [true, false], true)) {
-            trigger_error('$instance->error MUST be set to true or false', E_USER_WARNING);
-        }
 
         $this->errorCode = $this->error ? ($this->curlError ? $this->curlErrorCode : $this->httpStatusCode) : 0;
 
