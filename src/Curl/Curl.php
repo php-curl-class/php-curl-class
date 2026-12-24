@@ -10,7 +10,7 @@ namespace Curl;
  */
 class Curl extends BaseCurl
 {
-    public const VERSION = '13.1.1';
+    public const VERSION = '13.1.2';
     public const DEFAULT_TIMEOUT = 30;
 
     public $curl = null;
