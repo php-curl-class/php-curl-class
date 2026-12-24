@@ -23,6 +23,10 @@ jobs:
         with:
           files: "**/*.py"
 
+          # Emit raw file names. Escaping suits inline use and corrupts names passed through an environment variable.
+          safe_output: false
+          separator: "\n"
+
       - name: Install requirements
         if: steps.changed-files.outputs.any_changed == 'true'
         run: pip install black flake8 isort
@@ -30,33 +34,42 @@ jobs:
       - name: black changed files
         if: steps.changed-files.outputs.any_changed == 'true'
         run: |
+          mapfile -t changed_files <<< "${CHANGED_FILES}"
           black \
               --check \
               --color \
               --diff \
               --quiet \
-              ${{ steps.changed-files.outputs.all_changed_files }}
+              "${changed_files[@]}"
+        env:
+          CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
 
       - name: flake8 changed files
         if: steps.changed-files.outputs.any_changed == 'true'
         run: |
-          flake8 --config="tests/setup.cfg" ${{ steps.changed-files.outputs.all_changed_files }}
+          mapfile -t changed_files <<< "${CHANGED_FILES}"
+          flake8 --config="tests/setup.cfg" "${changed_files[@]}"
+        env:
+          CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
 
       - name: isort changed files
         if: steps.changed-files.outputs.any_changed == 'true'
         run: |
+          mapfile -t changed_files <<< "${CHANGED_FILES}"
           set +e
           isort \
               --check-only \
               --force-single-line-imports \
               --profile="black" \
-              ${{ steps.changed-files.outputs.all_changed_files }}
+              "${changed_files[@]}"
           exit_code="${?}"
           if [[ "${exit_code}" -ne 0 ]]; then
             isort \
                 --force-single-line-imports \
                 --profile="black" \
-                ${{ steps.changed-files.outputs.all_changed_files }}
+                "${changed_files[@]}"
             git diff --color
             exit "${exit_code}"
           fi
+        env:
+          CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}

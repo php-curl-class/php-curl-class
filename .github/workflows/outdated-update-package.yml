@@ -65,7 +65,9 @@ jobs:
       - name: Pull request created or updated
         if: ${{ steps.cpr.outputs.pull-request-number }}
         run: |
-          echo "Pull request: ${{ steps.cpr.outputs.pull-request-url }}"
+          echo "Pull request: ${PR_URL}"
+        env:
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
 
       - name: Enable auto-merge for pull request
         if: ${{ steps.cpr.outputs.pull-request-number }}
