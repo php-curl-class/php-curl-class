@@ -30,7 +30,12 @@ jobs:
       - name: black changed files
         if: steps.changed-files.outputs.any_changed == 'true'
         run: |
-          black --check --color --diff --quiet ${{ steps.changed-files.outputs.all_changed_files }}
+          black \
+              --check \
+              --color \
+              --diff \
+              --quiet \
+              ${{ steps.changed-files.outputs.all_changed_files }}
 
       - name: flake8 changed files
         if: steps.changed-files.outputs.any_changed == 'true'
@@ -41,10 +46,17 @@ jobs:
         if: steps.changed-files.outputs.any_changed == 'true'
         run: |
           set +e
-          isort --check-only --force-single-line-imports --profile black ${{ steps.changed-files.outputs.all_changed_files }}
+          isort \
+              --check-only \
+              --force-single-line-imports \
+              --profile="black" \
+              ${{ steps.changed-files.outputs.all_changed_files }}
           exit_code="${?}"
           if [[ "${exit_code}" -ne 0 ]]; then
-            isort --force-single-line-imports --profile black ${{ steps.changed-files.outputs.all_changed_files }}
+            isort \
+                --force-single-line-imports \
+                --profile="black" \
+                ${{ steps.changed-files.outputs.all_changed_files }}
             git diff --color
             exit "${exit_code}"
           fi
