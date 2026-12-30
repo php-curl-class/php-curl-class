@@ -15,14 +15,14 @@ concurrency:
   group: outdated-update-package-${{ github.event.inputs.package_name }}
   cancel-in-progress: false
 
-# Enable auto-merge with GITHUB_TOKEN on the pull request this run opens.
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   upgrade:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Enable auto-merge on the pull request this run opens.
+      pull-requests: write # Enable auto-merge on the pull request this run opens.
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -11,14 +11,14 @@ concurrency:
   group: pre-commit-auto-update
   cancel-in-progress: false
 
-# Enable auto-merge with GITHUB_TOKEN on the pull request this run opens.
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   update-pre-commit:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Enable auto-merge on the pull request this run opens.
+      pull-requests: write # Enable auto-merge on the pull request this run opens.
     env:
       FORCE_COLOR: 1
     steps:

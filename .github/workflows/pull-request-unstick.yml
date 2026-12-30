@@ -9,12 +9,11 @@ on:
 concurrency:
   group: pull-request-unstick
 
-# Read each pull request's check runs and commit statuses to pick one to update.
 permissions:
-  checks: read
+  checks: read # Read each pull request's check runs.
   contents: read
-  pull-requests: read
-  statuses: read
+  pull-requests: read # List pull requests to pick one to update.
+  statuses: read # Read each pull request's commit statuses.
 
 jobs:
   unstick:
