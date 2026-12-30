@@ -46,23 +46,16 @@ jobs:
 
       - name: Create or update pull request
         id: cpr
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
-        with:
-          commit-message: Update outdated dependencies list
-          labels: cleanup-no-release-required, dependencies, github_actions
-          title: ⬆ Update outdated dependencies list
-          body: |
+        run: bash scripts/create_or_update_pull_request.sh "scripts/make_release_requirements.json"
+        env:
+          BODY: |
             ```diff
             ${{ steps.check-outdated.outputs.changes }}
             ```
-          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
-          branch: create-pull-request/outdated
-          committer: GitHub <noreply@github.com>
-          delete-branch: true
-          token: ${{ secrets.PHP_CURL_CLASS_BOT_TOKEN }}
-          push-to-fork: php-curl-class-helper/php-curl-class
-        env:
+          BRANCH: create-pull-request/outdated
+          COMMIT_MESSAGE: Update outdated dependencies list
           GITHUB_TOKEN: ${{ secrets.PHP_CURL_CLASS_BOT_TOKEN }}
+          TITLE: ⬆ Update outdated dependencies list
 
       - name: Pull request created or updated
         if: ${{ steps.cpr.outputs.pull-request-number }}
