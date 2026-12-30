@@ -5,8 +5,6 @@ on:
 
 permissions:
   contents: read
-  # Let tj-actions/changed-files list the pull request's files.
-  pull-requests: read
 
 jobs:
   lint:
@@ -15,17 +13,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Fetch the merge commit's parents, so the next step can diff against the base branch.
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Get changed python files
         id: changed-files
-        uses: tj-actions/changed-files@24d32ffd492484c1d75e0c0b894501ddb9d30d62 # v47.0.0
-        with:
-          files: "**/*.py"
-
-          # Emit raw file names. Escaping suits inline use and corrupts names passed through an environment variable.
-          safe_output: false
-          separator: "\n"
+        run: |
+          # Leave out deleted files, which the linters can't open.
+          changed_files="$(
+            git \
+                -c core.quotePath="false" \
+                diff \
+                --diff-filter="ACMR" \
+                --name-only \
+                "HEAD^1" \
+                "HEAD" \
+                -- \
+                "*.py"
+          )"
+          if [[ -n "${changed_files}" ]]; then
+            {
+              echo "any_changed=true"
+              echo "all_changed_files<<EOF"
+              echo "${changed_files}"
+              echo "EOF"
+            } >> "${GITHUB_OUTPUT}"
+          fi
 
       - name: Install requirements
         if: steps.changed-files.outputs.any_changed == 'true'
