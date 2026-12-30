@@ -24,23 +24,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install pip-tools
-        run: |
-          python -m venv venv
-          source venv/bin/activate
-          python -m pip install pip-tools
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Upgrade outdated package
         env:
           PACKAGE_NAME: ${{ github.event.inputs.package_name }}
           PACKAGE_VERSION: ${{ github.event.inputs.package_version }}
         run: |
-          source venv/bin/activate
-
           set -x
           echo "Upgrading ${PACKAGE_NAME} to version ${PACKAGE_VERSION}"
           upgrade_package="${PACKAGE_NAME}==${PACKAGE_VERSION}"
-          pip-compile \
+          uvx --from="pip-tools" pip-compile \
               --upgrade-package="${upgrade_package}" \
               --output-file="scripts/make_release_requirements.txt" \
               "scripts/make_release_requirements.in"

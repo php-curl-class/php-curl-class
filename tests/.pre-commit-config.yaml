@@ -2,7 +2,7 @@
 #
 # Usage:
 #   1. Run one of:
-#     $ pip install pre-commit
+#     $ uv tool install pre-commit
 #     $ brew install pre-commit
 #
 #   2. Install hooks
