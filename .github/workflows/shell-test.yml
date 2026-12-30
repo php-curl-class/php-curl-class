@@ -20,8 +20,8 @@ jobs:
 
       - name: Test
         run: |
-          # Skip the loop when no test matches, since bash otherwise runs it once on the pattern itself.
-          shopt -s nullglob
+          # Fail when no test matches, so a moved or renamed test can't pass by never running.
+          shopt -s failglob
 
           exit_code=0
           for test_file in scripts/*"_test.sh"; do
