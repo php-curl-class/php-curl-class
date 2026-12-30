@@ -49,23 +49,16 @@ jobs:
 
       - name: Create or update pull request
         id: cpr
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
-        with:
-          commit-message: Update pre-commit dependencies
-          labels: cleanup-no-release-required, dependencies, github_actions
-          title: ⬆ Update pre-commit dependencies
-          body: |
+        run: bash scripts/create_or_update_pull_request.sh "tests/.pre-commit-config.yaml"
+        env:
+          BODY: |
             ```diff
             ${{ steps.gather-changes.outputs.changes }}
             ```
-          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
-          branch: create-pull-request/pre-commit
-          committer: GitHub <noreply@github.com>
-          delete-branch: true
-          token: ${{ secrets.PHP_CURL_CLASS_BOT_TOKEN }}
-          push-to-fork: php-curl-class-helper/php-curl-class
-        env:
+          BRANCH: create-pull-request/pre-commit
+          COMMIT_MESSAGE: Update pre-commit dependencies
           GITHUB_TOKEN: ${{ secrets.PHP_CURL_CLASS_BOT_TOKEN }}
+          TITLE: ⬆ Update pre-commit dependencies
 
       - name: Pull request created or updated
         if: ${{ steps.cpr.outputs.pull-request-number }}
