@@ -20,18 +20,7 @@ jobs:
       - name: Get changed python files
         id: changed-files
         run: |
-          # Leave out deleted files, which the linters can't open.
-          changed_files="$(
-            git \
-                -c core.quotePath="false" \
-                diff \
-                --diff-filter="ACMR" \
-                --name-only \
-                "HEAD^1" \
-                "HEAD" \
-                -- \
-                "*.py"
-          )"
+          changed_files="$(bash scripts/list_changed_python_files.sh)"
           if [[ -n "${changed_files}" ]]; then
             {
               echo "any_changed=true"
