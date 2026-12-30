@@ -10,10 +10,16 @@ on:
       - synchronize
       - unlabeled
 
+concurrency:
+  # Cancel a pull request's older run when a new one starts.
+  group: pull-request-require-semver-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions: {}
 
 jobs:
   require-semver-label:
+    name: require-semver-label
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

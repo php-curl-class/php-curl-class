@@ -13,6 +13,11 @@ on:
   schedule:
     - cron: '0 17 * * *'
 
+concurrency:
+  # Cancel a pull request's older run when a new one starts. Give every other run its own group, so none is canceled.
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

@@ -7,11 +7,17 @@ on:
     - cron: '0 15 * * 1-4'
   workflow_dispatch:
 
+concurrency:
+  # Wait for a run in progress, so two never write at once.
+  group: outdated-track
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
   run:
+    name: Track outdated dependencies
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

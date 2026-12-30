@@ -5,6 +5,11 @@ on:
     paths:
       - "scripts/make_release_requirements.json"
 
+concurrency:
+  # Cancel a pull request's older run when a new one starts.
+  group: ci-no-op-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions: {}
 
 jobs:

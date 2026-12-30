@@ -6,14 +6,20 @@ on:
     - cron: '0 16 * * 1-4'
   workflow_dispatch:
 
-# Enable auto-merge with GITHUB_TOKEN on the pull request this run opens.
-permissions:
-  contents: write
-  pull-requests: write
+concurrency:
+  # Wait for a run in progress, so two never write at once.
+  group: pre-commit-auto-update
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
   update-pre-commit:
+    name: Update pre-commit dependencies
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Enable auto-merge on the pull request this run opens.
+      pull-requests: write # Enable auto-merge on the pull request this run opens.
     env:
       FORCE_COLOR: 1
     steps:

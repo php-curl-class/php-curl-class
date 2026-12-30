@@ -12,14 +12,20 @@ on:
         - cron: '0 17 * * 1-4'
     workflow_dispatch:
 
-permissions:
-  # Dispatch outdated-update-package.yml once per outdated package.
-  actions: write
-  contents: read
+concurrency:
+  # Wait for a run in progress, so two never write at once.
+  group: outdated-update-packages
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
   update-dependencies:
+    name: Update outdated packages
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # Dispatch outdated-update-package.yml once per outdated package.
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

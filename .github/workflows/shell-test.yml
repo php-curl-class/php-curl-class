@@ -6,11 +6,17 @@ on:
       - ".github/workflows/shell-test.yml"
       - "scripts/*.sh"
 
+concurrency:
+  # Cancel a pull request's older run when a new one starts.
+  group: shell-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   test:
+    name: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

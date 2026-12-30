@@ -6,11 +6,17 @@ on:
     - cron: '0 14 * * 1-4'
   workflow_dispatch:
 
+concurrency:
+  # Wait for a run in progress, so two never write at once.
+  group: release
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
   release:
+    name: Release
     # Prevent this workflow from running elsewhere: forks, or a manual dispatch from a non-default branch.
     # Run from the default branch only, since the release script pushes the version bump to the triggering branch and tags it.
     # Exempt schedule, which lacks event.repository and always runs on the default branch.
