@@ -13,25 +13,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Fetch the merge commit's parents, so the next step can diff against the base branch.
+          # Fetch the merge commit's parents, so a later step can diff against the base branch.
           fetch-depth: 2
           persist-credentials: false
+
+      - name: Test scripts
+        run: |
+          for test_file in "tests/"*"_test.sh"; do
+            echo "Running ${test_file}"
+            bash "${test_file}"
+          done
+        env:
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
 
       - name: Get changed python files
         id: changed-files
         run: |
-          # Leave out deleted files, which the linters can't open.
-          changed_files="$(
-            git \
-                -c core.quotePath="false" \
-                diff \
-                --diff-filter="ACMR" \
-                --name-only \
-                "HEAD^1" \
-                "HEAD" \
-                -- \
-                "*.py"
-          )"
+          changed_files="$(bash scripts/list_changed_python_files.sh)"
           if [[ -n "${changed_files}" ]]; then
             {
               echo "any_changed=true"
