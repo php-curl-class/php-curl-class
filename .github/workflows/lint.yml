@@ -41,15 +41,15 @@ jobs:
             } >> "${GITHUB_OUTPUT}"
           fi
 
-      - name: Install requirements
+      - name: Set up uv
         if: steps.changed-files.outputs.any_changed == 'true'
-        run: pip install black flake8 isort
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: black changed files
         if: steps.changed-files.outputs.any_changed == 'true'
         run: |
           mapfile -t changed_files <<< "${CHANGED_FILES}"
-          black \
+          uvx black \
               --check \
               --color \
               --diff \
@@ -62,7 +62,7 @@ jobs:
         if: steps.changed-files.outputs.any_changed == 'true'
         run: |
           mapfile -t changed_files <<< "${CHANGED_FILES}"
-          flake8 --config="tests/setup.cfg" "${changed_files[@]}"
+          uvx flake8 --config="tests/setup.cfg" "${changed_files[@]}"
         env:
           CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
 
@@ -71,14 +71,14 @@ jobs:
         run: |
           mapfile -t changed_files <<< "${CHANGED_FILES}"
           set +e
-          isort \
+          uvx isort \
               --check-only \
               --force-single-line-imports \
               --profile="black" \
               "${changed_files[@]}"
           exit_code="${?}"
           if [[ "${exit_code}" -ne 0 ]]; then
-            isort \
+            uvx isort \
                 --force-single-line-imports \
                 --profile="black" \
                 "${changed_files[@]}"
