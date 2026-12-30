@@ -1,0 +1,33 @@
+name: Shell tests
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/shell-test.yml"
+      - "scripts/*.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test
+        run: |
+          # Skip the loop when no test matches, since bash otherwise runs it once on the pattern itself.
+          shopt -s nullglob
+
+          exit_code=0
+          for test_file in scripts/*"_test.sh"; do
+            echo "Running \"${test_file}\""
+            if ! bash "${test_file}"; then
+              exit_code=1
+            fi
+          done
+          exit "${exit_code}"
