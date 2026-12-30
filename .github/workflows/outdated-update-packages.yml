@@ -21,6 +21,7 @@ permissions: {}
 
 jobs:
   update-dependencies:
+    name: Update outdated packages
     runs-on: ubuntu-latest
     permissions:
       actions: write # Dispatch outdated-update-package.yml once per outdated package.

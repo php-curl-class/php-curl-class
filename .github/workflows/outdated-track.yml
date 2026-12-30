@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   run:
+    name: Track outdated dependencies
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

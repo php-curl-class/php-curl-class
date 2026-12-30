@@ -15,6 +15,7 @@ permissions: {}
 
 jobs:
   update-pre-commit:
+    name: Update pre-commit dependencies
     runs-on: ubuntu-latest
     permissions:
       contents: write # Enable auto-merge on the pull request this run opens.

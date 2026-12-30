@@ -19,6 +19,7 @@ permissions: {}
 
 jobs:
   require-semver-label:
+    name: require-semver-label
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

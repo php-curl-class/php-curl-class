@@ -11,6 +11,7 @@ permissions: {}
 
 jobs:
   dependabot:
+    name: dependabot
     runs-on: ubuntu-latest
     permissions:
       contents: write # Merge the pull request.
