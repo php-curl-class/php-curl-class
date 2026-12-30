@@ -35,7 +35,11 @@ jobs:
           set -x
           echo "Upgrading ${PACKAGE_NAME} to version ${PACKAGE_VERSION}"
           upgrade_package="${PACKAGE_NAME}==${PACKAGE_VERSION}"
-          uvx --from="pip-tools" pip-compile \
+          python_version="$(cat .python-version)"
+          uvx \
+              --from="pip-tools" \
+              --python="${python_version}" \
+              pip-compile \
               --upgrade-package="${upgrade_package}" \
               --output-file="scripts/make_release_requirements.txt" \
               "scripts/make_release_requirements.in"
