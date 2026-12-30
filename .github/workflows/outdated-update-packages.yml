@@ -12,6 +12,11 @@ on:
         - cron: '0 17 * * 1-4'
     workflow_dispatch:
 
+concurrency:
+  # Wait for a run in progress, so two never write at once.
+  group: outdated-update-packages
+  cancel-in-progress: false
+
 permissions:
   # Dispatch outdated-update-package.yml once per outdated package.
   actions: write

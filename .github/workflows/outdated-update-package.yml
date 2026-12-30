@@ -10,6 +10,11 @@ on:
         required: true
         type: string
 
+concurrency:
+  # Group by package: outdated-update-packages.yml starts one run per package, and a shared group would cancel queued ones.
+  group: outdated-update-package-${{ github.event.inputs.package_name }}
+  cancel-in-progress: false
+
 # Enable auto-merge with GITHUB_TOKEN on the pull request this run opens.
 permissions:
   contents: write

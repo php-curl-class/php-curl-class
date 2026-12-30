@@ -3,6 +3,11 @@ name: Lint
 on:
   pull_request:
 
+concurrency:
+  # Cancel a pull request's older run when a new one starts.
+  group: lint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

@@ -6,6 +6,11 @@ on:
     - cron: '0 14 * * 1-4'
   workflow_dispatch:
 
+concurrency:
+  # Wait for a run in progress, so two never write at once.
+  group: release
+  cancel-in-progress: false
+
 permissions:
   contents: read
 

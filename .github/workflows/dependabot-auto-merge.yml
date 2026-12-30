@@ -2,6 +2,11 @@ name: Dependabot auto-merge
 
 on: pull_request
 
+concurrency:
+  # Finish approving and labeling before a newer run for the same pull request starts.
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 permissions:
   pull-requests: write
   contents: write
