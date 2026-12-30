@@ -2,9 +2,6 @@ name: Shell tests
 
 on:
   pull_request:
-    paths:
-      - ".github/workflows/shell-test.yml"
-      - "scripts/*.sh"
 
 concurrency:
   # Cancel a pull request's older run when a new one starts.
@@ -15,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: test
+  shell-test:
+    name: shell-test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
