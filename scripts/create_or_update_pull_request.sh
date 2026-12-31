@@ -28,7 +28,7 @@ pulls_endpoint="repos/${GITHUB_REPOSITORY}/pulls"
 body="${BODY:0:65536}"
 
 # Authenticate with GITHUB_TOKEN through gh, which keeps the token out of the arguments and git config.
-push_to_fork() {
+push_to_head() {
     git \
         -c credential.helper="" \
         -c credential.helper="!gh auth git-credential" \
@@ -53,7 +53,7 @@ if git diff --cached --quiet; then
     echo "No changes to \"${file}\""
 
     if [[ -n "${remote_commit}" ]]; then
-        push_to_fork --delete "${head_url}" "${head_ref}"
+        push_to_head --delete "${head_url}" "${head_ref}"
     fi
 
     exit 0
@@ -69,7 +69,7 @@ git commit \
 if is_already_pushed; then
     echo "Branch \"${BRANCH}\" is already up to date"
 else
-    push_to_fork \
+    push_to_head \
         --force-with-lease="${head_ref}:${remote_commit}" \
         "${head_url}" \
         "HEAD:${head_ref}"
