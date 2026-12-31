@@ -64,6 +64,8 @@ jobs:
           BRANCH: create-pull-request/pre-commit
           COMMIT_MESSAGE: Update pre-commit dependencies
           GITHUB_TOKEN: ${{ secrets.PHP_CURL_CLASS_BOT_TOKEN }}
+          HEAD_REPOSITORY: php-curl-class-helper/php-curl-class
+          LABELS: cleanup-no-release-required,dependencies,github_actions
           TITLE: ⬆ Update pre-commit dependencies
 
       - name: Pull request created or updated

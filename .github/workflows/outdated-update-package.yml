@@ -58,6 +58,8 @@ jobs:
           BRANCH: "create-pull-request/upgrade-${{ github.event.inputs.package_name }}"
           COMMIT_MESSAGE: "Update package ${{ github.event.inputs.package_name }}"
           GITHUB_TOKEN: ${{ secrets.PHP_CURL_CLASS_BOT_TOKEN }}
+          HEAD_REPOSITORY: php-curl-class-helper/php-curl-class
+          LABELS: cleanup-no-release-required,dependencies,github_actions
           TITLE: ⬆ Update ${{ github.event.inputs.package_name }}
 
       - name: Pull request created or updated

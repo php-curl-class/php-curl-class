@@ -61,6 +61,8 @@ jobs:
           BRANCH: create-pull-request/outdated
           COMMIT_MESSAGE: Update outdated dependencies list
           GITHUB_TOKEN: ${{ secrets.PHP_CURL_CLASS_BOT_TOKEN }}
+          HEAD_REPOSITORY: php-curl-class-helper/php-curl-class
+          LABELS: cleanup-no-release-required,dependencies,github_actions
           TITLE: ⬆ Update outdated dependencies list
 
       - name: Pull request created or updated

@@ -1,26 +1,30 @@
 #!/usr/bin/env bash
-# Commit one updated file to a branch on the bot's fork and open a pull request for it, or update the one already open.
-# Delete the branch instead when the file matches the base branch, which closes any pull request left open for it.
+# Commit updated files to a branch and open a pull request for them, or update the one already open.
+# Delete the branch instead when the files match the base branch, which closes any pull request left open for it.
 #
-# Usage, from a checkout of the base branch with the file already updated:
+# Usage, from a checkout of the base branch with the files already updated:
 #   BODY="Updating foo" \
 #   BRANCH="create-pull-request/upgrade-foo" \
 #   COMMIT_MESSAGE="Update package foo" \
+#   HEAD_REPOSITORY="fork-owner/repo" \
+#   LABELS="bar,baz" \
 #   TITLE="Update foo" \
 #       bash scripts/create_or_update_pull_request.sh "path/to/file"
+#
+# Pass several paths to commit them all, or "." for every tracked file that changed. Untracked files are always left out.
+# Set HEAD_REPOSITORY to the base repository itself to push the branch there instead of to a fork.
+# Set LABELS to "" to add none.
 #
 # Read from the workflow environment:
 #   GITHUB_OUTPUT      Receives pull-request-number and pull-request-url, or nothing when no pull request is needed.
 #   GITHUB_REPOSITORY  Repository the pull request is opened against.
-#   GITHUB_TOKEN       Bot token that can push to the fork.
+#   GITHUB_TOKEN       Bot token that can push to HEAD_REPOSITORY.
 
 set -euo pipefail
 
-file="${1}"
-head_repository="php-curl-class-helper/php-curl-class"
-head_url="https://github.com/${head_repository}.git"
+head_url="https://github.com/${HEAD_REPOSITORY}.git"
 head_ref="refs/heads/${BRANCH}"
-head_label="${head_repository%%/*}:${BRANCH}"
+head_label="${HEAD_REPOSITORY%%/*}:${BRANCH}"
 base_branch="$(git branch --show-current)"
 pulls_endpoint="repos/${GITHUB_REPOSITORY}/pulls"
 
@@ -48,9 +52,9 @@ is_already_pushed() {
 
 remote_commit="$(git ls-remote "${head_url}" "${head_ref}" | cut -f 1)"
 
-git add -- "${file}"
+git add --update -- "$@"
 if git diff --cached --quiet; then
-    echo "No changes to \"${file}\""
+    echo "No changes to: $*"
 
     if [[ -n "${remote_commit}" ]]; then
         push_to_head --delete "${head_url}" "${head_ref}"
@@ -109,13 +113,19 @@ else
     number="${url##*/}"
 fi
 
-gh api \
-    --method="POST" \
-    --raw-field="labels[]=cleanup-no-release-required" \
-    --raw-field="labels[]=dependencies" \
-    --raw-field="labels[]=github_actions" \
-    --silent \
-    "repos/${GITHUB_REPOSITORY}/issues/${number}/labels"
+if [[ -n "${LABELS}" ]]; then
+    IFS="," read -r -a labels <<< "${LABELS}"
+    label_fields=()
+    for label in "${labels[@]}"; do
+        label_fields+=(--raw-field="labels[]=${label}")
+    done
+
+    gh api \
+        --method="POST" \
+        "${label_fields[@]}" \
+        --silent \
+        "repos/${GITHUB_REPOSITORY}/issues/${number}/labels"
+fi
 
 {
     echo "pull-request-number=${number}"
